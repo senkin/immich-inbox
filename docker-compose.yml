@@ -1,0 +1,41 @@
+# Immich Inbox next to Immich.
+#
+#   cp .env.example .env          then fill in .env
+#   docker compose up -d --build  start it (again after changing .env or updating the code)
+#   docker compose logs inbox     shows the link to open
+#   docker compose down           stop it; decisions are kept for next time
+#
+services:
+  inbox:
+    # build: .   (uncomment to build from this folder instead)
+    image: ghcr.io/senkin/immich-inbox:latest
+    container_name: immich_inbox
+    restart: unless-stopped
+    # write files as the owner of your photos (stat -c '%u:%g' /path/to/library)
+    user: "${PUID:-1000}:${PGID:-1000}"
+    env_file: .env
+    environment:
+      IMMICH_URL: ${IMMICH_URL:-http://immich_server:2283}
+      INBOX_PORT: "8770"            # inside the container; the port on your server is set under ports
+      INBOX_HOST: 0.0.0.0
+    volumes:
+      # one folder holding both the external library and the new photos, at the same path
+      # as on the server, so paths look the same here, on the server and (usually) in Immich
+      - ${PHOTOS_ROOT:?set PHOTOS_ROOT in .env}:${PHOTOS_ROOT}
+    ports:
+      - "${INBOX_PORT:-8770}:8770"  # e.g. "100.64.0.5:8770:8770" to listen on one address only
+    networks: [immich]
+    stop_grace_period: 90s          # lets an import that is moving files finish
+
+networks:
+  immich:
+    # Immich's own network, so the inbox reaches it as http://immich_server:2283 even when
+    # Immich is published on 127.0.0.1 only.  Find the name with: docker network ls
+    name: ${IMMICH_NETWORK:-immich_default}
+    external: true
+
+# Immich not in Docker, or on another network?  Use the server's network instead:
+#   in the service, replace the "ports:" and "networks:" entries with   network_mode: host
+#   and set INBOX_PORT under environment to the port the page should use;
+#   delete the "networks:" block at the end;
+#   in .env, set IMMICH_URL=http://127.0.0.1:2283 (or wherever Immich answers).

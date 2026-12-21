@@ -1,0 +1,3 @@
+# optional, for thumbnails and HEIC files
+pillow>=9
+pillow-heif>=0.10
