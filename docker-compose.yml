@@ -1,8 +1,9 @@
 # Immich Inbox next to Immich.
 #
-#   cp .env.example .env          then fill in .env
-#   docker compose up -d --build  start it (again after changing .env or updating the code)
+#   .env                          your settings: a filled-in copy of .env.example
+#   docker compose up -d          start it (again after changing .env)
 #   docker compose logs inbox     shows the link to open
+#   docker compose pull && docker compose up -d     update to the newest image
 #   docker compose down           stop it; decisions are kept for next time
 #
 services:

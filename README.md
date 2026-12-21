@@ -45,12 +45,15 @@ suggestion, pick another album, start a new one, or discard. Nothing changes unt
 
 ## Quick start with Docker
 
-The image has everything it needs (exiftool, ffmpeg, Pillow, pillow-heif). On the Immich server:
+A ready-made image for amd64 and arm64, with exiftool, ffmpeg, Pillow and pillow-heif inside, is
+published as `ghcr.io/senkin/immich-inbox`. On the Immich server you only need two files:
 
 ```bash
-git clone https://github.com/senkin/immich-inbox && cd immich-inbox
-cp .env.example .env              # then fill it in: API key, folders, your user id
-docker compose up -d --build
+mkdir immich-inbox && cd immich-inbox
+curl -fsSLO https://raw.githubusercontent.com/senkin/immich-inbox/main/docker-compose.yml
+curl -fsSL -o .env https://raw.githubusercontent.com/senkin/immich-inbox/main/.env.example
+nano .env                         # API key, folders, your user id
+docker compose up -d
 docker compose logs inbox         # shows the link to open
 ```
 
@@ -74,7 +77,14 @@ To go through another folder, change `INBOX_FOLDER` and run `docker compose up -
 with `docker compose down`; decisions, thumbnails and undo records stay in `FOLDER.inbox` next to
 the folder.
 
-Without compose (once the image is published, see [Development](#development)):
+To update: `docker compose pull && docker compose up -d`. The `latest` tag follows the main branch;
+to stay on one version, replace `:latest` in `docker-compose.yml` with a version such as `:0.1.0`
+(all versions are listed on the [package page](https://github.com/senkin/immich-inbox/pkgs/container/immich-inbox)).
+
+To build the image yourself instead, for example to change the code: clone the repository,
+uncomment `build: .` in `docker-compose.yml` and run `docker compose up -d --build`.
+
+Without compose:
 
 ```bash
 docker run --rm -p 8770:8770 --user 1000:1000 --network immich_default \
@@ -206,11 +216,10 @@ IMMICH_URL=http://127.0.0.1:8767 IMMICH_API_KEY=k python3 immich_inbox.py /tmp/w
 ### Docker image
 
 `docker build -t immich-inbox .` builds it locally. The workflow in `.github/workflows/docker.yml`
-runs the tests on every push and publishes `ghcr.io/senkin/immich-inbox` for amd64 and arm64:
-`latest` from `main`, and `1.2.0` / `1.2` from tags like `v1.2.0`. After the first run, make the
-package public under the repository's **Packages** so others can pull it without logging in, and
-replace `senkin` in this README and in `docker-compose.yml` if you switch it to the published image
-(`image: ghcr.io/senkin/immich-inbox:latest` instead of `build: .`).
+runs the tests on every push and pull request, then publishes the image for amd64 and arm64:
+`latest` from `main`, and `0.1.0` / `0.1` from tags like `v0.1.0`
+(`git tag v0.1.0 && git push origin v0.1.0`). Changes to documentation alone don't rebuild it.
+In a fork, the workflow publishes to `ghcr.io/<your name>/immich-inbox`.
 
 ## License
 
